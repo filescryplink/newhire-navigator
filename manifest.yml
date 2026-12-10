@@ -56,3 +56,4 @@ permissions:
     - read:jira-work
     - read:content-details:confluence
     - read:page:confluence
+    - search:confluence

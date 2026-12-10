@@ -27,7 +27,7 @@
 - `forge install` → **Jira (required) + Confluence, site breathsbale.atlassian.net, development, Installation ID 13d77a57-8350-4238-b9e1-1d5a36bafc8e, Status Up-to-date.**
 - App link: https://breathsbale.atlassian.net/jira/apps/df004bcf-f28a-4ffe-83f7-f91196cd0510/a84aa0bb-f2ba-44ed-a50f-c1520b06d044
 - Console: https://developer.atlassian.com/console/myapps/df004bcf-f28a-4ffe-83f7-f91196cd0510/monitoring/installations
-- Còn lại: test live Rovo agent (đang chạy trên Chrome của Lee — tạo project Jira + page Confluence mẫu rồi hỏi agent), deploy production **ĐÃ XONG 10/12 ~13:50 VN (v2.0.0)**, bật Sharing lấy installation link cho judges, quay video demo <5 phút, nộp Devpost trước 23/12/2026 03:00 VN.
+- **RETEST v3.1.0 10/12 14:35 VN — TÌM KIẾM CHẠY ĐƯỢC RỒI:** hỏi "What is our release process?" trả về 3 nguồn: Confluence ok 1 (trang "Release process"), Jira ok 2 (ENG-1, ENG-2), kèm trích dẫn đúng nội dung đã seed. **Lỗi nhỏ còn lại:** link Jira trỏ sang `https://api.atlassian.com/browse/ENG-1` (sai) vì code lấy origin từ `issue.self` qua Forge proxy. Đã sửa `evidence.js`/`index.js`: lấy `siteUrl` thật từ `getAppContext()`, chỉ dùng `issue.self` khi là `*.atlassian.net`. Test + lint pass, deploy **v3.2.0** dev + production. Đang test lại link trên Chrome của Lee, và đang đẩy code mới lên GitHub (sau commit 7430c8d8).
 
 ## KẸT — cần Lee (chưa làm được)
 - **10/12 10:38 VN — Lee gửi token thô, `forge login` OK:** Logged in as Ba Le (breaths.bale@gmail.com), Account ID 712020:11b4f248-85a1-4e21-b828-34b55afd79de. Token này KHÔNG lưu vào file/memory, chỉ dùng 1 lần qua stdin.

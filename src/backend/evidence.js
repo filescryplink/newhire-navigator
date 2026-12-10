@@ -70,10 +70,18 @@ function confluenceEvidence(page) {
   };
 }
 
-function jiraEvidence(issue) {
+function jiraEvidence(issue, siteUrl) {
   const fields = issue?.fields || {};
   const description = flattenAdf(fields.description);
-  const base = issue?.self ? new URL(issue.self).origin : null;
+  // issue.self comes back through the Forge proxy as api.atlassian.com,
+  // which is NOT a browsable Jira URL. Prefer the real site URL from the
+  // Forge app context (passed in by the backend); fall back to self only
+  // when it is a real *.atlassian.net origin.
+  let base = siteUrl || null;
+  if (!base && issue?.self) {
+    const origin = new URL(issue.self).origin;
+    base = origin.endsWith('.atlassian.net') ? origin : null;
+  }
   return {
     product: 'Jira',
     title: `${issue?.key || 'Issue'}: ${fields.summary || 'Untitled issue'}`,
