@@ -1,0 +1,23 @@
+[
+  {
+    "product": "Confluence",
+    "title": "Engineering handbook: Release process",
+    "excerpt": "Release candidates are cut from main after CI passes. The release captain checks the deployment dashboard, posts the change summary, and asks the service owner to approve production rollout. Roll out gradually and monitor error rate for 30 minutes.",
+    "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/10001/Release+process",
+    "updated": "2026-10-10T09:00:00.000Z"
+  },
+  {
+    "product": "Jira",
+    "title": "ENG-431: Add release checklist to deployment workflow",
+    "excerpt": "Acceptance criteria: document CI status, service-owner approval, deployment dashboard, staged rollout, and the 30-minute monitoring window.",
+    "url": "https://example.atlassian.net/browse/ENG-431",
+    "updated": "2026-11-02T14:30:00.000Z"
+  },
+  {
+    "product": "Confluence",
+    "title": "Developer guide: Pull requests",
+    "excerpt": "Create a branch from main, open a pull request, link the Jira issue, and request review from one code owner. CI checks must pass before merge.",
+    "url": "https://example.atlassian.net/wiki/spaces/ENG/pages/10002/Pull+requests",
+    "updated": "2026-09-18T12:00:00.000Z"
+  }
+]

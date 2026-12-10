@@ -1,0 +1,21 @@
+{
+  "name": "newhire-navigator-forge-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference prototype for a Forge Rovo onboarding agent",
+  "scripts": {
+    "build": "npm --prefix src/frontend run build",
+    "demo": "concurrently -k \"npm run demo:api\" \"npm run demo:ui\"",
+    "demo:api": "node src/backend/demo-server.js",
+    "demo:ui": "npm --prefix src/frontend run dev -- --host 127.0.0.1",
+    "test": "node tests/evidence.test.js && node tests/architecture-harness.js",
+    "deploy": "npm run build && forge deploy"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

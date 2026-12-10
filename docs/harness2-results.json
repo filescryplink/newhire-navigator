@@ -1,0 +1,34 @@
+{
+  "harness": "Harness² offline architecture comparison",
+  "sameInput": "Quy trình release ra sao?",
+  "sharedFixture": "demo-data.json (synthetic records)",
+  "sharedChecks": [
+    "both expected sources returned",
+    "both sources have direct links",
+    "answer mentions release"
+  ],
+  "variants": [
+    {
+      "name": "A: Rovo agent + Forge action",
+      "result": "PASS",
+      "relevantSources": 2,
+      "citedSources": 2,
+      "answer": "I found 2 source(s) that may answer “Quy trình release ra sao?”. Use the linked material below as evidence; verify that each source applies to your team.\n\n- Engineering handbook: Release process: Release candidates are cut from main after CI passes. The release captain checks the deployment dashboard, posts the change summary, and asks the service owner to approve production rollout. Roll out gradually and monitor error rate for 30 minutes.\n- ENG-431: Add release checklist to deployment workflow: Acceptance criteria: document CI status, service-owner approval, deployment dashboard, staged rollout, and the 30-minute monitoring window."
+    },
+    {
+      "name": "B: Custom UI + Forge + model stub",
+      "result": "PASS",
+      "relevantSources": 2,
+      "citedSources": 2,
+      "answer": "I found 2 source(s) that may answer “Quy trình release ra sao?”. Use the linked material below as evidence; verify that each source applies to your team.\n\n- Engineering handbook: Release process: Release candidates are cut from main after CI passes. The release captain checks the deployment dashboard, posts the change summary, and asks the service owner to approve production rollout. Roll out gradually and monitor error rate for 30 minutes.\n- ENG-431: Add release checklist to deployment workflow: Acceptance criteria: document CI status, service-owner approval, deployment dashboard, staged rollout, and the 30-minute monitoring window."
+    },
+    {
+      "name": "C: Indexed knowledge/search stand-in",
+      "result": "PASS",
+      "relevantSources": 2,
+      "citedSources": 2,
+      "answer": "I found 2 source(s) that may answer “Quy trình release ra sao?”. Use the linked material below as evidence; verify that each source applies to your team.\n\n- Engineering handbook: Release process: Release candidates are cut from main after CI passes. The release captain checks the deployment dashboard, posts the change summary, and asks the service owner to approve production rollout. Roll out gradually and monitor error rate for 30 minutes.\n- ENG-431: Add release checklist to deployment workflow: Acceptance criteria: document CI status, service-owner approval, deployment dashboard, staged rollout, and the 30-minute monitoring window."
+    }
+  ],
+  "limitation": "All three are local retrieval-path simulations; no live Forge deployment, Rovo inference, external LLM, or Teamwork Graph indexing was exercised."
+}

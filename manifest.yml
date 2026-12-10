@@ -1,0 +1,58 @@
+modules:
+  jira:globalPage:
+    - key: newhire-navigator-page
+      title: NewHire Navigator
+      resource: main
+      resolver:
+        function: ui-resolver
+      pages:
+        - title: Ask NewHire Navigator
+          route: navigator
+  rovo:agent:
+    - key: newhire-navigator-agent
+      name: NewHire Navigator
+      description: Answers new-hire questions from Jira and Confluence sources and points to evidence.
+      prompt: >-
+        You are NewHire Navigator, an onboarding guide. Use the find-onboarding-evidence action for questions about team processes, systems, architecture, and releases. Answer only from returned Jira or Confluence evidence. Include direct source links beside the claims they support. If no relevant source is returned, say you could not find a source and suggest what to search next. Never invent a policy or project decision. When useful, suggest one next learning step based on the employee's question.
+      conversationStarters:
+        - How do I create a pull request?
+        - Why did our team choose microservices?
+        - What is our release process?
+      actions:
+        - find-onboarding-evidence
+  action:
+    - key: find-onboarding-evidence
+      name: Find onboarding evidence
+      function: get-onboarding-evidence
+      actionVerb: GET
+      description: Searches Jira and Confluence for short source passages relevant to a new-hire question. Use it before answering procedural or team-specific questions.
+      inputs:
+        question:
+          title: Onboarding question
+          type: string
+          required: true
+          description: A short natural-language question or search phrase.
+  function:
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: get-onboarding-evidence
+      handler: index.getEvidence
+resources:
+  - key: main
+    path: src/frontend/build
+app:
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-FORGE-REGISTERED-APP-ID
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+permissions:
+  scopes:
+    - read:jira-work
+    - read:content-details:confluence
+    - read:page:confluence
