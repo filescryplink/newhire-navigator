@@ -1,5 +1,5 @@
 const api = require('@forge/api');
-const { route, getAppContext } = require('@forge/api');
+const { route } = require('@forge/api');
 const Resolver = require('@forge/resolver').default;
 const {
   makeCql, makeJql, confluenceEvidence, jiraEvidence, buildAnswerDraft, searchTerms
@@ -13,23 +13,35 @@ async function fetchConfluence(question) {
   const response = await api.asUser().requestConfluence(route`/wiki/rest/api/content/search?cql=${cql}&expand=body.storage,version&limit=4`, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`Confluence API returned ${response.status}`);
   const data = await response.json();
-  return (data.results || []).map(confluenceEvidence).filter((item) => item.excerpt || item.url);
+  const base = await jiraSiteUrl();
+  return (data.results || []).map((page) => confluenceEvidence(page, base)).filter((item) => item.excerpt || item.url);
 }
 
-async function fetchJira(question) {
+async function jiraSiteUrl() {
+  // getAppContext() does NOT expose siteUrl, and issue.self comes back
+  // through the Forge proxy as api.atlassian.com. Jira serverInfo returns
+  // the real browsable baseUrl of the installed site.
+  try {
+    const response = await api.asUser().requestJira(route`/rest/api/3/serverInfo`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data?.baseUrl || null;
+  } catch (_) { return null; }
+}
+
+async function fetchJira(question, siteUrl) {
   const jql = makeJql(question);
   const response = await api.asUser().requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=4&fields=summary,description,updated`, { headers: { Accept: 'application/json' } });
   if (!response.ok) throw new Error(`Jira API returned ${response.status}`);
   const data = await response.json();
-  let siteUrl = null;
-  try { siteUrl = getAppContext()?.siteUrl || null; } catch (_) { siteUrl = null; }
-  return (data.issues || []).map((issue) => jiraEvidence(issue, siteUrl)).filter((item) => item.excerpt || item.url);
+  const base = siteUrl || await jiraSiteUrl();
+  return (data.issues || []).map((issue) => jiraEvidence(issue, base)).filter((item) => item.excerpt || item.url);
 }
 
-async function answerPayload(question) {
+async function answerPayload(question, siteUrl) {
   const q = String(question || '').trim();
   if (!q) return { question: '', matches: [], answerDraft: 'Enter a question to search onboarding material.' };
-  const outcomes = await Promise.allSettled([fetchConfluence(q), fetchJira(q)]);
+  const outcomes = await Promise.allSettled([fetchConfluence(q), fetchJira(q, siteUrl)]);
   const labels = ['Confluence', 'Jira'];
   const diagnostics = outcomes.map((outcome, i) => outcome.status === 'fulfilled'
     ? `${labels[i]}: ok, ${outcome.value.length} result(s)`
@@ -45,7 +57,7 @@ async function answerPayload(question) {
   };
 }
 
-resolver.define('answer', async ({ payload }) => answerPayload(payload?.question));
+resolver.define('answer', async ({ payload, context }) => answerPayload(payload?.question, context?.siteUrl));
 
 exports.uiResolver = resolver.getDefinitions();
 exports.getEvidence = async (event) => {

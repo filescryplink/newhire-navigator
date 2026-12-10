@@ -58,14 +58,23 @@ function makeJql(question) {
   return `(${terms.map((term) => `text ~ "${escapeQueryTerm(term)}"`).join(' OR ')}) ORDER BY updated DESC`;
 }
 
-function confluenceEvidence(page) {
+function confluenceEvidence(page, siteBase) {
   const body = page?.body?.storage?.value || page?.body?.value || '';
   const links = page?._links || {};
+  // The search response puts _links.base at the top level, not per result,
+  // so build the URL from the site base (same Atlassian site as Jira).
+  // Confluence Cloud lives under /wiki: webui is "/spaces/..." so the
+  // base must be "<site>/wiki", otherwise the link 404s.
+  let base = siteBase;
+  if (base && links.webui && !String(links.webui).startsWith('/wiki')) base = `${base.replace(/\/$/, '')}/wiki`;
+  if (!base && links.base) {
+    try { base = new URL(links.base).hostname.endsWith('.atlassian.net') ? links.base : null; } catch (_) { base = null; }
+  }
   return {
     product: 'Confluence',
     title: page?.title || 'Untitled page',
     excerpt: truncate(stripHtml(body)),
-    url: links.base && links.webui ? `${links.base}${links.webui}` : null,
+    url: base && links.webui ? `${base}${links.webui}` : null,
     updated: page?.version?.when || null
   };
 }

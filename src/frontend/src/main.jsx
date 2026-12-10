@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { invoke } from '@forge/bridge';
+import { invoke, router } from '@forge/bridge';
 import './style.css';
 
 const starters = [
@@ -65,7 +65,7 @@ function App() {
         <div className="result-label sources-label">SOURCES ({result.matches.length})</div>
         <ul className="sources">{result.matches.map((source, index) => <li key={`${source.url || source.title}-${index}`}>
           <span className="source-product">{source.product}</span>
-          {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : <span>{source.title}</span>}
+          {source.url ? <a href={source.url} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); router.open(source.url); }}>{source.title}</a> : <span>{source.title}</span>}
           {source.excerpt && <p>{source.excerpt}</p>}
         </li>)}</ul>
       </>}
