@@ -16,4 +16,4 @@ Do not use the app to access content you do not have permission to see, or in an
 
 ## Contact
 
-Questions: contact@esimba.online
+Questions: breaths.bale@gmail.com

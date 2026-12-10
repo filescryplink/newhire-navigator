@@ -19,4 +19,4 @@ No personal data is shared with any third party, because no personal data is col
 
 ## Contact
 
-Questions about this policy: contact@esimba.online
+Questions about this policy: breaths.bale@gmail.com
