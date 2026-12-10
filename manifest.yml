@@ -41,7 +41,7 @@ resources:
   - key: main
     path: src/frontend/build
 app:
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-FORGE-REGISTERED-APP-ID
+  id: ari:cloud:ecosystem::app/df004bcf-f28a-4ffe-83f7-f91196cd0510
   runtime:
     name: nodejs26.x
     memoryMB: 256
