@@ -4,9 +4,9 @@ import { invoke, router } from '@forge/bridge';
 import './style.css';
 
 const starters = [
-  'Quy trình release ra sao?',
-  'Làm sao tạo Pull Request?',
-  'Tại sao team chọn microservices?'
+  'What is our release process?',
+  'How do I create a Pull Request?',
+  'Why did our team choose microservices?'
 ];
 
 function App() {
