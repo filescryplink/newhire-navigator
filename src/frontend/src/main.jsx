@@ -41,12 +41,14 @@ function App() {
 
   return <main className="page">
     <section className="hero" aria-labelledby="page-title">
-      <div className="hero-copy">
-        <div className="eyebrow"><span className="spark" aria-hidden="true">✦</span> NEW EMPLOYEE COMPANION</div>
-        <h1 id="page-title">NewHire Navigator</h1>
-        <p>Ask how your team works. Every answer starts with a source you can open.</p>
+      <div className="hero-top">
+        <div className="hero-mark" aria-hidden="true"><span>n</span><i>✦</i></div>
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="spark" aria-hidden="true">✦</span> NEW EMPLOYEE COMPANION</div>
+          <h1 id="page-title">NewHire <span>Navigator</span></h1>
+          <p>Ask how your team works. Every answer starts with a source you can open.</p>
+        </div>
       </div>
-      <div className="hero-mark" aria-hidden="true"><span>n</span><i>✦</i></div>
     </section>
 
     <section className="ask-panel" aria-label="Ask a question">
