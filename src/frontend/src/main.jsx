@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { invoke, router } from '@forge/bridge';
 import './style.css';
@@ -11,17 +11,21 @@ const starters = [
 
 function App() {
   const [question, setQuestion] = useState('');
-  const [result, setResult] = useState(null);
+  const [turns, setTurns] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const endRef = useRef(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [turns]);
 
   async function ask(value = question) {
     const q = value.trim();
     if (!q || busy) return;
-    setQuestion(q);
+    const id = Date.now() + Math.random();
+    setQuestion('');
     setBusy(true);
-    setError('');
-    setResult(null);
+    setTurns((prev) => [...prev, { id, question: q, status: 'pending', result: null, error: '' }]);
     try {
       const data = import.meta.env.DEV
         ? await fetch('/api/answer', {
@@ -31,59 +35,73 @@ function App() {
             return response.json();
           })
         : await invoke('answer', { question: q });
-      setResult(data);
+      setTurns((prev) => prev.map((turn) => turn.id === id ? { ...turn, status: 'done', result: data } : turn));
     } catch (err) {
-      setError(err?.message || 'Could not retrieve evidence.');
+      const message = err?.message || 'Could not retrieve evidence.';
+      setTurns((prev) => prev.map((turn) => turn.id === id ? { ...turn, status: 'error', error: message } : turn));
     } finally {
       setBusy(false);
     }
   }
 
-  return <main className="page">
-    <section className="hero" aria-labelledby="page-title">
-      <div className="hero-top">
-        <div className="hero-mark" aria-hidden="true"><span>n</span><i>✦</i></div>
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="spark" aria-hidden="true">✦</span> NEW EMPLOYEE COMPANION</div>
-          <h1 id="page-title">NewHire <span>Navigator</span></h1>
-          <p>Ask how your team works. Every answer starts with a source you can open.</p>
-        </div>
-      </div>
-    </section>
+  function newChat() {
+    setTurns([]);
+    setQuestion('');
+  }
 
-    <section className="ask-panel" aria-label="Ask a question">
-      <div className="panel-top"><div><span className="step">01</span><h2>What would you like to learn?</h2></div><span className="shortcut">↵ <small>to ask</small></span></div>
+  return <div className="chat">
+    <header className="topbar">
+      <div className="logo" aria-hidden="true">n</div>
+      <h1>NewHire <span>Navigator</span></h1>
+      <button className="newchat" type="button" onClick={newChat}>+ New chat</button>
+    </header>
+
+    <main className="thread" aria-live="polite">
+      {turns.map((turn) => <React.Fragment key={turn.id}>
+        <div className="msg-user"><p>{turn.question}</p></div>
+        <div className="msg-ai">
+          <div className="avatar" aria-hidden="true">n</div>
+          <div className="body">
+            {turn.status === 'pending' && <div className="loading" role="status"><span className="spinner" /> Looking through your team’s knowledge…</div>}
+            {turn.status === 'error' && <p className="error" role="alert">{turn.error}</p>}
+            {turn.status === 'done' && turn.result && <>
+              <div className="who">NEWHIRE NAVIGATOR</div>
+              <p className="answer">{turn.result.answerDraft}</p>
+              <div className="grounded"><i /> GROUNDED IN TEAM SOURCES</div>
+              {turn.result.matches?.length > 0 && <div className="sources">
+                <h3>Sources <span>{turn.result.matches.length} {turn.result.matches.length === 1 ? 'reference' : 'references'}</span></h3>
+                {turn.result.matches.map((source, index) => <div className="src" key={`${source.url || source.title}-${index}`}>
+                  <div className="ic" aria-hidden="true">↗</div>
+                  <div>
+                    <div className="prod">{source.product}</div>
+                    {source.url ? <a href={source.url} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); router.open(source.url); }}>{source.title}<span aria-hidden="true"> ↗</span></a> : <span className="source-title">{source.title}</span>}
+                    {source.excerpt && <p>{source.excerpt}</p>}
+                  </div>
+                </div>)}
+              </div>}
+              {turn.result.note && <p className="note">{turn.result.note}</p>}
+            </>}
+          </div>
+        </div>
+      </React.Fragment>)}
+      <div ref={endRef} />
+    </main>
+
+    <div className="composer-wrap">
       <div className="composer">
-        <textarea id="question" aria-label="Your question" value={question} onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }}
-          placeholder="e.g. What is our release process?" rows="2" />
-        <button className="ask-button" onClick={() => ask()} disabled={busy || !question.trim()}>{busy ? <><span className="spinner"/> Searching</> : <>Ask <span aria-hidden="true">→</span></>}</button>
-      </div>
-      <div className="suggestions">
-        <div className="suggestion-label">TRY ASKING</div>
-        <div className="starter-list" aria-label="Suggested questions">
-          {starters.map((item, index) => <button key={item} className="starter" onClick={() => ask(item)}><span>0{index + 1}</span>{item}<b aria-hidden="true">↗</b></button>)}
+        <div className="chips">
+          {starters.map((item) => <button key={item} type="button" className="chip" onClick={() => ask(item)} disabled={busy}>{item}</button>)}
         </div>
+        <div className="input-row">
+          <input aria-label="Your question" value={question} onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ask(); } }}
+            placeholder="Ask how your team works…" />
+          <button className="send" type="button" onClick={() => ask()} disabled={busy || !question.trim()} aria-label="Ask">↑</button>
+        </div>
+        <p className="fineprint">Answers are based on team knowledge you’re allowed to access. Sources open in Jira.</p>
       </div>
-    </section>
-
-    {error && <p className="error" role="alert">{error}</p>}
-    {busy && <div className="loading" role="status"><span className="spinner"/> Looking through your team’s knowledge…</div>}
-    {result && <section className="result" aria-live="polite">
-      <div className="answer-head"><div><span className="step">02</span><h2>Your answer</h2></div><span className="grounded"><i/> GROUNDED IN TEAM SOURCES</span></div>
-      <p className="draft">{result.answerDraft}</p>
-      {result.matches?.length > 0 && <div className="sources-wrap">
-        <div className="source-heading"><h3>Sources</h3><span>{result.matches.length} {result.matches.length === 1 ? 'reference' : 'references'}</span></div>
-        <ul className="sources">{result.matches.map((source, index) => <li key={`${source.url || source.title}-${index}`}>
-          <div className="source-icon" aria-hidden="true">↗</div><div className="source-content"><span className="source-product">{source.product}</span>
-          {source.url ? <a href={source.url} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); router.open(source.url); }}>{source.title}<span aria-hidden="true"> ↗</span></a> : <span className="source-title">{source.title}</span>}
-          {source.excerpt && <p>{source.excerpt}</p>}</div>
-        </li>)}</ul>
-      </div>}
-      {result.note && <p className="note">{result.note}</p>}
-    </section>}
-    <footer><span className="footer-dot"/> Answers are based on team knowledge you’re allowed to access. <span>Sources open in Jira.</span></footer>
-  </main>;
+    </div>
+  </div>;
 }
 
 createRoot(document.getElementById('root')).render(<App />);
