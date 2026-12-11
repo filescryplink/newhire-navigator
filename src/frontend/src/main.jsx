@@ -39,39 +39,48 @@ function App() {
     }
   }
 
-  return <main className="shell">
-    <header>
-      <div className="eyebrow">NEW EMPLOYEE COMPANION</div>
-      <h1>NewHire Navigator</h1>
-      <p>Ask how your team works. Every answer starts with a source you can open.</p>
-    </header>
-    <section className="card">
-      <label htmlFor="question">What would you like to learn?</label>
-      <div className="composer">
-        <textarea id="question" value={question} onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }}
-          placeholder="e.g. What is our release process?" rows="3" />
-        <button onClick={() => ask()} disabled={busy || !question.trim()}>{busy ? 'Searching…' : 'Ask'}</button>
+  return <main className="page">
+    <section className="hero" aria-labelledby="page-title">
+      <div className="hero-copy">
+        <div className="eyebrow"><span className="spark" aria-hidden="true">✦</span> NEW EMPLOYEE COMPANION</div>
+        <h1 id="page-title">NewHire Navigator</h1>
+        <p>Ask how your team works. Every answer starts with a source you can open.</p>
       </div>
-      <div className="starters" aria-label="Suggested questions">
-        {starters.map((item) => <button key={item} className="starter" onClick={() => ask(item)}>{item}</button>)}
+      <div className="hero-mark" aria-hidden="true"><span>n</span><i>✦</i></div>
+    </section>
+
+    <section className="ask-panel" aria-label="Ask a question">
+      <div className="panel-top"><div><span className="step">01</span><h2>What would you like to learn?</h2></div><span className="shortcut">↵ <small>to ask</small></span></div>
+      <div className="composer">
+        <textarea id="question" aria-label="Your question" value={question} onChange={(e) => setQuestion(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } }}
+          placeholder="e.g. What is our release process?" rows="2" />
+        <button className="ask-button" onClick={() => ask()} disabled={busy || !question.trim()}>{busy ? <><span className="spinner"/> Searching</> : <>Ask <span aria-hidden="true">→</span></>}</button>
+      </div>
+      <div className="suggestions">
+        <div className="suggestion-label">TRY ASKING</div>
+        <div className="starter-list" aria-label="Suggested questions">
+          {starters.map((item, index) => <button key={item} className="starter" onClick={() => ask(item)}><span>0{index + 1}</span>{item}<b aria-hidden="true">↗</b></button>)}
+        </div>
       </div>
     </section>
+
     {error && <p className="error" role="alert">{error}</p>}
+    {busy && <div className="loading" role="status"><span className="spinner"/> Looking through your team’s knowledge…</div>}
     {result && <section className="result" aria-live="polite">
-      <div className="result-label">DRAFT ANSWER</div>
+      <div className="answer-head"><div><span className="step">02</span><h2>Your answer</h2></div><span className="grounded"><i/> GROUNDED IN TEAM SOURCES</span></div>
       <p className="draft">{result.answerDraft}</p>
-      {result.matches?.length > 0 && <>
-        <div className="result-label sources-label">SOURCES ({result.matches.length})</div>
+      {result.matches?.length > 0 && <div className="sources-wrap">
+        <div className="source-heading"><h3>Sources</h3><span>{result.matches.length} {result.matches.length === 1 ? 'reference' : 'references'}</span></div>
         <ul className="sources">{result.matches.map((source, index) => <li key={`${source.url || source.title}-${index}`}>
-          <span className="source-product">{source.product}</span>
-          {source.url ? <a href={source.url} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); router.open(source.url); }}>{source.title}</a> : <span>{source.title}</span>}
-          {source.excerpt && <p>{source.excerpt}</p>}
+          <div className="source-icon" aria-hidden="true">↗</div><div className="source-content"><span className="source-product">{source.product}</span>
+          {source.url ? <a href={source.url} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); router.open(source.url); }}>{source.title}<span aria-hidden="true"> ↗</span></a> : <span className="source-title">{source.title}</span>}
+          {source.excerpt && <p>{source.excerpt}</p>}</div>
         </li>)}</ul>
-      </>}
+      </div>}
       {result.note && <p className="note">{result.note}</p>}
     </section>}
-    <footer>Prototype only. Access follows the signed-in user’s product permissions; citations point to the source record.</footer>
+    <footer><span className="footer-dot"/> Answers are based on team knowledge you’re allowed to access. <span>Sources open in Jira.</span></footer>
   </main>;
 }
 
